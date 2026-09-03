@@ -1,0 +1,13 @@
+.git
+.github
+data
+models
+mlruns
+mlartifacts
+notebooks
+tests
+*.db
+__pycache__
+.pytest_cache
+.venv
+README.md

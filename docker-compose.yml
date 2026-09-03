@@ -1,0 +1,37 @@
+services:
+  mlflow:
+    build: .
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri file:///app/mlruns
+      --default-artifact-root file:///app/mlruns
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./mlruns:/app/mlruns
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      # the model comes from the host, it is not baked into the image.
+      # ./data also holds the sqlite prediction log.
+      - ./models:/app/models
+      - ./data:/app/data
+    depends_on:
+      - mlflow
+
+  # one shot, run it before starting the api the first time:
+  #   docker compose run --rm trainer
+  trainer:
+    build: .
+    profiles: ["tools"]
+    command: sh -c "python -m src.data.make_dataset && python -m src.models.train"
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    volumes:
+      - ./models:/app/models
+      - ./data:/app/data
+    depends_on:
+      - mlflow
