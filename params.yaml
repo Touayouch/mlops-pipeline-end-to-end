@@ -25,7 +25,7 @@ paths:
   metadata_file: models/metadata.json
 
 mlflow:
-  tracking_uri: file:./mlruns
+  tracking_uri: sqlite:///mlflow.db
   experiment: breast-cancer-baseline
 
 monitoring:

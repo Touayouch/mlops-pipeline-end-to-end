@@ -1,15 +1,19 @@
 """Preprocessing pipeline.
 
-Kept as a ColumnTransformer built from dtype selectors rather than a hardcoded
-column list: the current dataset is fully numeric, but this way swapping in a
-dataset with categorical columns does not mean rewriting this file.
+Column groups are derived from the dtypes of the training frame rather than
+hardcoded: the current dataset is fully numeric, but swapping in one with
+categorical columns does not mean rewriting this file.
+
+The groups are resolved once, at build time, and stored as plain lists. Using
+make_column_selector here would keep a callable inside the fitted transformer,
+which mlflow's skops serializer rejects as an untrusted type.
 """
 
 import logging
 
 import joblib
 import pandas as pd
-from sklearn.compose import ColumnTransformer, make_column_selector
+from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
@@ -17,7 +21,11 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 log = logging.getLogger(__name__)
 
 
-def build_preprocessor() -> ColumnTransformer:
+def build_preprocessor(X: pd.DataFrame) -> ColumnTransformer:
+    numeric_cols = X.select_dtypes(include="number").columns.tolist()
+    categorical_cols = X.select_dtypes(include=["object", "category"]).columns.tolist()
+    log.debug("%d numeric / %d categorical columns", len(numeric_cols), len(categorical_cols))
+
     numeric = Pipeline(
         [
             ("impute", SimpleImputer(strategy="median")),
@@ -32,8 +40,8 @@ def build_preprocessor() -> ColumnTransformer:
     )
     return ColumnTransformer(
         [
-            ("num", numeric, make_column_selector(dtype_include="number")),
-            ("cat", categorical, make_column_selector(dtype_include=["object", "category"])),
+            ("num", numeric, numeric_cols),
+            ("cat", categorical, categorical_cols),
         ],
         remainder="drop",
         verbose_feature_names_out=False,

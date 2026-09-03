@@ -35,7 +35,7 @@ def test_preprocessor_scales_and_imputes():
     df = load_raw().drop(columns=[TARGET])
     df.iloc[0, 0] = np.nan  # imputer should deal with this
 
-    out = build_preprocessor().fit_transform(df)
+    out = build_preprocessor(df).fit_transform(df)
 
     assert out.shape[0] == len(df)
     assert not np.isnan(out).any()

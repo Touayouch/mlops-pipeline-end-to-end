@@ -15,12 +15,11 @@ def trained_model(params, tmp_path_factory):
     """Make sure a model exists before the tests that need one.
 
     Training the three candidates on ~450 rows takes a couple of seconds, so it
-    is cheaper to just do it than to ship a fixture model in the repo. MLflow
-    runs go to a temp dir so the test suite does not pollute ./mlruns.
+    is cheaper to just do it than to ship a fixture model in the repo. Runs go
+    to a throwaway sqlite db so the suite does not pollute the real one.
     """
-    os.environ.setdefault(
-        "MLFLOW_TRACKING_URI", "file:" + str(tmp_path_factory.mktemp("mlruns"))
-    )
+    db = tmp_path_factory.mktemp("mlflow") / "mlflow.db"
+    os.environ.setdefault("MLFLOW_TRACKING_URI", f"sqlite:///{db}")
 
     from src.data import make_dataset
     from src.models import train

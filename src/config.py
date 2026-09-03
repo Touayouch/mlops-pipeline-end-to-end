@@ -25,11 +25,19 @@ def resolve(rel_path: str | Path) -> Path:
 
 
 def tracking_uri(params: dict) -> str:
+    """Absolute MLflow tracking URI.
+
+    Sqlite rather than ./mlruns: mlflow 3 put the filesystem store in
+    maintenance mode and refuses to open it without an opt out env var.
+    """
     # env var wins so the CI and docker-compose can point somewhere else
     env = os.getenv("MLFLOW_TRACKING_URI")
     if env:
         return env
+
     uri = params["mlflow"]["tracking_uri"]
-    if uri.startswith("file:"):
-        return "file:" + str(resolve(uri[len("file:"):]))
+    prefix = "sqlite:///"
+    if uri.startswith(prefix) and not uri.startswith(prefix + "/"):
+        # sqlite:///rel.db -> sqlite:////abs/rel.db, four slashes means absolute
+        return prefix + str(resolve(uri[len(prefix):]))
     return uri

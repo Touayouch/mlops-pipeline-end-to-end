@@ -45,7 +45,13 @@ def candidates(params: dict) -> dict:
 def log_sklearn_model(pipe, X_train) -> None:
     """mlflow 3 renamed log_model's artifact_path to name, support both."""
     signature = infer_signature(X_train, pipe.predict(X_train))
-    kwargs = dict(signature=signature, input_example=X_train.head(3))
+    kwargs = dict(
+        signature=signature,
+        input_example=X_train.head(3),
+        # skops refuses to serialise anything not on this list; dtypes come
+        # from the fitted imputer and scaler, they are safe to load back
+        skops_trusted_types=["numpy.dtype"],
+    )
     major = int(mlflow.__version__.split(".")[0])
     if major >= 3:
         mlflow.sklearn.log_model(pipe, name="model", **kwargs)
@@ -68,7 +74,7 @@ def evaluate(model, X_test, y_test) -> dict:
 
 
 def train_one(name, estimator, params, X_train, X_test, y_train, y_test) -> tuple[Pipeline, dict]:
-    pipe = Pipeline([("prep", build_preprocessor()), ("clf", estimator)])
+    pipe = Pipeline([("prep", build_preprocessor(X_train)), ("clf", estimator)])
 
     cv = StratifiedKFold(
         n_splits=params["train"]["cv_folds"], shuffle=True, random_state=params["seed"]
