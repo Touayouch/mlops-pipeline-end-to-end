@@ -1,0 +1,32 @@
+seed: 42
+
+data:
+  test_size: 0.2
+  raw_dir: data/raw
+  processed_dir: data/processed
+
+train:
+  cv_folds: 5
+  # metric used to pick the model we ship
+  selection_metric: roc_auc
+  models:
+    logreg:
+      C: 1.0
+      max_iter: 2000
+    random_forest:
+      n_estimators: 300
+      min_samples_leaf: 2
+    hist_gb:
+      max_iter: 200
+      learning_rate: 0.08
+
+paths:
+  model_file: models/model.joblib
+  metadata_file: models/metadata.json
+
+mlflow:
+  tracking_uri: file:./mlruns
+  experiment: breast-cancer-baseline
+
+monitoring:
+  db_path: data/predictions.db
