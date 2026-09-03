@@ -4,8 +4,8 @@ numpy>=1.26
 joblib>=1.4
 PyYAML>=6.0
 
-# tracking - pinned under 3.0, the log_model signature changed there
-mlflow>=2.16,<3.0
+# tracking
+mlflow>=2.16
 
 # serving
 fastapi>=0.115

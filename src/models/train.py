@@ -42,6 +42,17 @@ def candidates(params: dict) -> dict:
     }
 
 
+def log_sklearn_model(pipe, X_train) -> None:
+    """mlflow 3 renamed log_model's artifact_path to name, support both."""
+    signature = infer_signature(X_train, pipe.predict(X_train))
+    kwargs = dict(signature=signature, input_example=X_train.head(3))
+    major = int(mlflow.__version__.split(".")[0])
+    if major >= 3:
+        mlflow.sklearn.log_model(pipe, name="model", **kwargs)
+    else:
+        mlflow.sklearn.log_model(pipe, artifact_path="model", **kwargs)
+
+
 def evaluate(model, X_test, y_test) -> dict:
     preds = model.predict(X_test)
     scores = {
@@ -74,12 +85,7 @@ def train_one(name, estimator, params, X_train, X_test, y_train, y_test) -> tupl
     with mlflow.start_run(run_name=name):
         mlflow.log_params({"model": name, **estimator.get_params(deep=False)})
         mlflow.log_metrics(metrics)
-        mlflow.sklearn.log_model(
-            pipe,
-            artifact_path="model",
-            signature=infer_signature(X_train, pipe.predict(X_train)),
-            input_example=X_train.head(3),
-        )
+        log_sklearn_model(pipe, X_train)
 
     log.info(
         "%-14s cv=%.4f (+/-%.4f)  test_%s=%.4f",
