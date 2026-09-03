@@ -59,8 +59,11 @@ python -m src.models.train        # trains, logs to ./mlruns, saves models/
 Browse the runs:
 
 ```bash
-mlflow ui --backend-store-uri file:./mlruns
+mlflow ui --backend-store-uri sqlite:///mlflow.db
 ```
+
+MLflow 3 put the plain `./mlruns` file store in maintenance mode, so runs go to
+sqlite. Artifacts still land in `./mlartifacts`.
 
 Serve the model:
 
@@ -117,14 +120,15 @@ so a clean checkout works with no setup beyond `pip install`.
 
 ## Results
 
-Filled in from the last full training run. `cv` is the 5-fold cross validated
-ROC AUC on the training split, the rest is measured on the held out test split.
+455 training rows, 114 test rows. `cv roc_auc` is the 5-fold cross validated
+score on the training split and is what model selection uses; the rest is
+measured on the held out test split.
 
 | model | cv roc_auc | accuracy | precision | recall | f1 |
 | --- | --- | --- | --- | --- | --- |
-| logreg | | | | | |
-| random_forest | | | | | |
-| hist_gb | | | | | |
+| logreg **(shipped)** | 0.9959 | 0.9825 | 0.9861 | 0.9861 | 0.9861 |
+| random_forest | 0.9904 | 0.9561 | 0.9589 | 0.9722 | 0.9655 |
+| hist_gb | 0.9942 | 0.9649 | 0.9595 | 0.9861 | 0.9726 |
 
 ## Notes / TODO
 
