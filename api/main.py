@@ -103,7 +103,7 @@ def run_prediction(req: PredictRequest):
             raise HTTPException(
                 422, f"expected {len(columns)} features, got {len(req.features)}"
             )
-        records = [dict(zip(columns, req.features))]
+        records = [dict(zip(columns, req.features, strict=True))]
 
     started = time.perf_counter()
     try:
@@ -114,7 +114,7 @@ def run_prediction(req: PredictRequest):
     latency_ms = (time.perf_counter() - started) * 1000
 
     model_name = app.state.metadata.get("best_model")
-    for record, result in zip(records, results):
+    for record, result in zip(records, results, strict=True):
         db.log_prediction(app.state.conn, record, result, model_name, latency_ms)
 
     return PredictResponse(

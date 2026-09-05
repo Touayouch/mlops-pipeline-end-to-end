@@ -8,7 +8,6 @@ the model, not the model itself.
 
 import argparse
 import logging
-from pathlib import Path
 
 import pandas as pd
 from sklearn.datasets import load_breast_cancer

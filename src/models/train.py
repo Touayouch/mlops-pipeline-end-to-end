@@ -3,7 +3,7 @@
 import argparse
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import joblib
 import mlflow
@@ -136,7 +136,7 @@ def main(params_path: str | None = None) -> dict:
         "n_train": len(X_train),
         "n_test": len(X_test),
         "sklearn_version": sklearn.__version__,
-        "trained_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "trained_at": datetime.now(UTC).isoformat(timespec="seconds"),
     }
     with open(resolve(params["paths"]["metadata_file"]), "w") as f:
         json.dump(metadata, f, indent=2)

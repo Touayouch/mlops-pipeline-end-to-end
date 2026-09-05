@@ -30,7 +30,11 @@ def load_model(params_path: str | None = None):
 
     pipeline = joblib.load(model_path)
     metadata = json.loads(meta_path.read_text()) if meta_path.exists() else {}
-    log.info("loaded %s trained on %s", metadata.get("best_model", "?"), metadata.get("trained_at", "?"))
+    log.info(
+        "loaded %s trained on %s",
+        metadata.get("best_model", "?"),
+        metadata.get("trained_at", "?"),
+    )
     return pipeline, metadata
 
 
@@ -48,7 +52,7 @@ def predict(records: list[dict], params_path: str | None = None) -> list[dict]:
 
     return [
         {"label": int(label), "probability": None if p is None else float(p)}
-        for label, p in zip(labels, probas)
+        for label, p in zip(labels, probas, strict=True)
     ]
 
 

@@ -11,7 +11,6 @@ which mlflow's skops serializer rejects as an untrusted type.
 
 import logging
 
-import joblib
 import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
@@ -46,19 +45,6 @@ def build_preprocessor(X: pd.DataFrame) -> ColumnTransformer:
         remainder="drop",
         verbose_feature_names_out=False,
     )
-
-
-def save_preprocessor(preprocessor, path) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    joblib.dump(preprocessor, path)
-    log.info("saved preprocessor to %s", path)
-
-
-def feature_names(preprocessor) -> list[str]:
-    try:
-        return list(preprocessor.get_feature_names_out())
-    except Exception:  # not fitted yet, or a transformer without the method
-        return []
 
 
 def as_frame(rows: list[dict], columns: list[str]) -> pd.DataFrame:

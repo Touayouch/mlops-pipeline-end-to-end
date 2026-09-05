@@ -8,7 +8,7 @@ forever as is.
 import json
 import logging
 import sqlite3
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 log = logging.getLogger(__name__)
@@ -36,13 +36,15 @@ def connect(db_path: str | Path) -> sqlite3.Connection:
     return conn
 
 
-def log_prediction(conn, features: dict, result: dict, model: str | None, latency_ms: float) -> None:
+def log_prediction(
+    conn, features: dict, result: dict, model: str | None, latency_ms: float
+) -> None:
     try:
         conn.execute(
             "INSERT INTO predictions (ts, model, features, label, probability, latency_ms)"
             " VALUES (?, ?, ?, ?, ?, ?)",
             (
-                datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                datetime.now(UTC).isoformat(timespec="seconds"),
                 model,
                 json.dumps(features),
                 result["label"],
@@ -63,7 +65,7 @@ def recent(conn, limit: int = 20) -> list[dict]:
         (limit,),
     )
     cols = [c[0] for c in cur.description]
-    return [dict(zip(cols, row)) for row in cur.fetchall()]
+    return [dict(zip(cols, row, strict=True)) for row in cur.fetchall()]
 
 
 def count(conn) -> int:

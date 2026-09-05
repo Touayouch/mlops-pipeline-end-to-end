@@ -1,7 +1,7 @@
 """Small helper so every script reads its settings from params.yaml."""
 
-from pathlib import Path
 import os
+from pathlib import Path
 
 import yaml
 
